@@ -72,8 +72,8 @@ jobs:
 
       - name: Configure SSH known_hosts
         env:
-          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
-          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_KNOWN_HOSTS: ${{ vars.SSH_KNOWN_HOSTS }}
+          SSH_HOST: ${{ vars.SSH_HOST }}
         run: |
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
@@ -86,15 +86,15 @@ jobs:
 
       - name: Upload compose files and restart stack
         env:
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-          SSH_USER: ${{ secrets.SSH_USER }}
-          SSH_PATH: ${{ secrets.SSH_PATH }}
+          SSH_HOST: ${{ vars.SSH_HOST }}
+          SSH_USER: ${{ vars.SSH_USER }}
+          SSH_PATH: ${{ vars.SSH_PATH }}
           SOCIETY_BOT_IMAGE: ${{ needs.build-and-push.outputs.image }}
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
-          ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
-          ADMIN_USER_IDS: ${{ secrets.ADMIN_USER_IDS }}
-          SUBMISSIONS_PER_HOUR: ${{ secrets.SUBMISSIONS_PER_HOUR }}
-          TZ: ${{ secrets.TZ }}
+          ADMIN_CHAT_ID: ${{ vars.ADMIN_CHAT_ID }}
+          ADMIN_USER_IDS: ${{ vars.ADMIN_USER_IDS }}
+          SUBMISSIONS_PER_HOUR: ${{ vars.SUBMISSIONS_PER_HOUR }}
+          TZ: ${{ vars.TZ }}
         run: |
           set -euo pipefail
           REMOTE_DIR="${SSH_PATH%/}"

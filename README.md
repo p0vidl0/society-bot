@@ -80,10 +80,13 @@ docker run --rm --env-file .env -v "$(pwd)/config:/app/config:ro" society-bot:lo
 
 При push в `master` workflow `.github/workflows/deploy-vps.yml` собирает образ в GHCR и обновляет стек по SSH (как у omsk-bike).
 
-Секреты репозитория:
+**Secrets** (Settings → Secrets and variables → Actions → Secrets):
 
-- `SSH_HOST`, `SSH_USER`, `SSH_KEY`, `SSH_PATH`
-- `BOT_TOKEN`, `ADMIN_CHAT_ID`
+- `SSH_KEY`, `BOT_TOKEN`
+
+**Variables** (Settings → Secrets and variables → Actions → Variables):
+
+- `SSH_HOST`, `SSH_USER`, `SSH_PATH`, `ADMIN_CHAT_ID`
 - опционально: `ADMIN_USER_IDS`, `SUBMISSIONS_PER_HOUR`, `TZ`, `SSH_KNOWN_HOSTS`
 
 На сервере в `SSH_PATH`: `docker-compose.yaml`, `.env`, каталог `config/`.
