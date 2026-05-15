@@ -1,0 +1,119 @@
+bot:
+  welcome: |
+    Здравствуйте! Это бот календаря велогонок Омска.
+    Выберите тип заявки — администратор получит ваше сообщение и обработает его вручную.
+  successMessage: Спасибо! Заявка передана администратору.
+  cancelMessage: Заявка отменена. Чтобы начать снова — /start
+  previewIntro: Проверьте данные перед отправкой.
+
+scenarios:
+  - id: new_event
+    title: Новое мероприятие
+    menuLabel: "🆕 Новая гонка"
+    adminTitle: "Заявка: новое мероприятие"
+    fields:
+      - key: name
+        label: Название
+        prompt: Как называется гонка или соревнование?
+        type: text
+        required: true
+        maxLength: 500
+      - key: organizer
+        label: Организатор
+        prompt: Кто организатор?
+        type: text
+        required: true
+        maxLength: 300
+      - key: dateType
+        label: Тип даты
+        prompt: Как указана дата на сайте?
+        type: choice
+        required: true
+        options:
+          - value: exact
+            label: Точная дата
+          - value: range
+            label: Диапазон дат
+          - value: approx
+            label: Приблизительно / уточняется
+      - key: dates
+        label: Дата
+        prompt: |
+          Укажите дату или период (как для календаря).
+          Например: 2026-05-16 или 11–16 мая 2026.
+        type: text
+        required: true
+        maxLength: 300
+      - key: organizerUrl
+        label: Ссылка на организатора
+        prompt: Ссылка VK/Telegram/сайт организатора (если есть)
+        type: url
+        required: false
+      - key: eventUrl
+        label: Ссылка на анонс
+        prompt: Ссылка на пост или страницу мероприятия (если есть)
+        type: url
+        required: false
+      - key: comment
+        label: Комментарий
+        prompt: Дополнительная информация (необязательно)
+        type: text
+        required: false
+        maxLength: 1000
+
+  - id: correction
+    title: Исправление
+    menuLabel: "✏️ Исправление"
+    adminTitle: "Заявка: исправление записи"
+    fields:
+      - key: raceRef
+        label: Гонка
+        prompt: |
+          Какую гонку исправить?
+          Укажите название и дату, как на сайте календаря.
+        type: text
+        required: true
+        maxLength: 500
+      - key: wrong
+        label: Что неверно
+        prompt: Что именно указано неправильно?
+        type: text
+        required: true
+        maxLength: 1000
+      - key: correct
+        label: Как должно быть
+        prompt: Как должно быть правильно?
+        type: text
+        required: true
+        maxLength: 1000
+
+  - id: result_link
+    title: Ссылка на результаты
+    menuLabel: "📊 Результаты"
+    adminTitle: "Заявка: ссылка на результаты"
+    fields:
+      - key: raceRef
+        label: Гонка
+        prompt: |
+          Для какой гонки появились результаты?
+          Название и дата, как на сайте.
+        type: text
+        required: true
+        maxLength: 500
+      - key: resultsUrl
+        label: Ссылка на результаты
+        prompt: Ссылка на протокол, пост или таблицу результатов
+        type: url
+        required: true
+
+  - id: remark
+    title: Замечание
+    menuLabel: "💬 Замечание"
+    adminTitle: "Заявка: замечание"
+    fields:
+      - key: text
+        label: Текст
+        prompt: Опишите замечание или предложение
+        type: text
+        required: true
+        maxLength: 2000

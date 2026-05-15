@@ -1,0 +1,13 @@
+services:
+  society-bot:
+    image: ${SOCIETY_BOT_IMAGE}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      SCENARIOS_CONFIG_PATH: /app/config/scenarios.yaml
+    volumes:
+      - ./config:/app/config:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
