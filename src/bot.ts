@@ -5,9 +5,13 @@ import {
   conversations,
   createConversation,
 } from "@grammyjs/conversations";
+import type { SubmissionsRepo } from "./db/submissions-repo.js";
 import type { BotConfig } from "./schema/bot-config.js";
 import type { Env } from "./env.js";
+import { runAdminRejectConversation } from "./engine/admin-reject.js";
 import { runScenarioConversation } from "./engine/run-scenario.js";
+import { registerAdminSubmissionHandlers } from "./handlers/admin-submission.js";
+import { registerMySubmissionsHandlers } from "./handlers/my-submissions.js";
 import type { AppDeps } from "./lib/app-deps.js";
 import { RateLimiter } from "./lib/rate-limit.js";
 import { CB } from "./lib/constants.js";
@@ -25,14 +29,24 @@ type BaseContext = Context &
     env: Env;
     botConfig: BotConfig;
     rateLimiter: RateLimiter;
+    submissionsRepo: SubmissionsRepo;
   };
 
 export type MyContext = ConversationFlavor<BaseContext>;
 
-export function createBot(env: Env, botConfig: BotConfig): Bot<MyContext> {
-  const bot = new Bot<MyContext>(env.BOT_TOKEN);
+export function createBot(
+  env: Env,
+  botConfig: BotConfig,
+  submissionsRepo: SubmissionsRepo,
+): Bot<MyContext> {
+  const bot = new Bot<MyContext>(
+    env.BOT_TOKEN,
+    env.TELEGRAM_API_ROOT
+      ? { client: { apiRoot: env.TELEGRAM_API_ROOT } }
+      : undefined,
+  );
   const rateLimiter = new RateLimiter(env.SUBMISSIONS_PER_HOUR);
-  const deps: AppDeps = { botConfig, env, rateLimiter };
+  const deps: AppDeps = { botConfig, env, rateLimiter, submissionsRepo };
 
   async function scenarioConversation(
     conversation: Conversation<MyContext, MyContext>,
@@ -42,10 +56,19 @@ export function createBot(env: Env, botConfig: BotConfig): Bot<MyContext> {
     await runScenarioConversation(conversation, ctx, scenarioId, deps);
   }
 
+  async function adminRejectConversation(
+    conversation: Conversation<MyContext, MyContext>,
+    ctx: MyContext,
+    submissionId: string,
+  ): Promise<void> {
+    await runAdminRejectConversation(conversation, ctx, submissionId);
+  }
+
   bot.use(async (ctx, next) => {
     ctx.env = env;
     ctx.botConfig = botConfig;
     ctx.rateLimiter = rateLimiter;
+    ctx.submissionsRepo = submissionsRepo;
     logIncomingUpdate(ctx);
     await next();
   });
@@ -53,6 +76,7 @@ export function createBot(env: Env, botConfig: BotConfig): Bot<MyContext> {
   bot.use(session({ initial: (): SessionData => ({}) }));
   bot.use(conversations());
   bot.use(createConversation(scenarioConversation, "scenario"));
+  bot.use(createConversation(adminRejectConversation, "adminReject"));
 
   bot.command("start", async (ctx) => {
     await ctx.conversation.exitAll();
@@ -74,6 +98,8 @@ export function createBot(env: Env, botConfig: BotConfig): Bot<MyContext> {
   registerScenarioMenuHears(bot, botConfig, (ctx, scenarioId) =>
     enterScenarioFromMenu(ctx, botConfig, scenarioId),
   );
+  registerMySubmissionsHandlers(bot);
+  registerAdminSubmissionHandlers(bot);
 
   bot.callbackQuery(CB.menu, async (ctx) => {
     await ctx.answerCallbackQuery();

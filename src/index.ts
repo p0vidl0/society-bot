@@ -1,5 +1,7 @@
 import { run } from "@grammyjs/runner";
 import { loadBotConfig } from "./config/load-config.js";
+import { openDatabase, closeDatabase } from "./db/database.js";
+import { SubmissionsRepo } from "./db/submissions-repo.js";
 import { loadEnv } from "./env.js";
 import { createBot } from "./bot.js";
 import { setupBotMenu } from "./lib/setup-menu.js";
@@ -12,7 +14,11 @@ async function main(): Promise<void> {
     `Загружено сценариев: ${botConfig.scenarios.length} (${botConfig.scenarios.map((s) => s.id).join(", ")})`,
   );
 
-  const bot = createBot(env, botConfig);
+  const db = openDatabase(env.DATABASE_PATH);
+  const submissionsRepo = new SubmissionsRepo(db);
+  console.log(`База данных: ${env.DATABASE_PATH}`);
+
+  const bot = createBot(env, botConfig, submissionsRepo);
   await setupBotMenu(bot);
 
   const runner = run(bot);
@@ -20,6 +26,7 @@ async function main(): Promise<void> {
   const stop = () => {
     console.log("Остановка бота…");
     runner.stop();
+    closeDatabase();
   };
   process.once("SIGINT", stop);
   process.once("SIGTERM", stop);

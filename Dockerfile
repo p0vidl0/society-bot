@@ -22,6 +22,7 @@ WORKDIR /app
 
 ENV NODE_ENV=production
 ENV SCENARIOS_CONFIG_PATH=/app/config/scenarios.yaml
+ENV DATABASE_PATH=/app/data/submissions.db
 
 COPY package.json pnpm-lock.yaml* ./
 RUN pnpm install --frozen-lockfile --prod || pnpm install --prod

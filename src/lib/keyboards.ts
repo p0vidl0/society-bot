@@ -1,6 +1,6 @@
 import { InlineKeyboard, Keyboard } from "grammy";
 import type { BotConfig, FieldConfig, ScenarioConfig } from "../schema/bot-config.js";
-import { CB } from "./constants.js";
+import { CB, MY_SUBMISSIONS_LABEL } from "./constants.js";
 
 /** Постоянное меню внизу чата (кнопки сценариев). */
 export function replyMenuKeyboard(config: BotConfig): Keyboard {
@@ -14,6 +14,7 @@ export function replyMenuKeyboard(config: BotConfig): Keyboard {
       kb.row();
     }
   }
+  kb.text(MY_SUBMISSIONS_LABEL).row();
   return kb.resized().persistent();
 }
 

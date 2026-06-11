@@ -6,6 +6,7 @@ import { getScenario } from "../config/load-config.js";
 const BOT_COMMANDS = [
   { command: "start", description: "Открыть меню" },
   { command: "menu", description: "Главное меню" },
+  { command: "my", description: "Мои заявки" },
   { command: "cancel", description: "Отменить заявку" },
 ] as const;
 

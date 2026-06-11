@@ -4,6 +4,7 @@ import type { MyContext } from "../bot.js";
 import type { AppDeps } from "../lib/app-deps.js";
 import { CB } from "../lib/constants.js";
 import { formatPreview, previewKeyboard, replyMenuKeyboard } from "../lib/keyboards.js";
+import { buildSubmissionId } from "../lib/format-submission.js";
 import { notifyAdmin } from "../lib/notify-admin.js";
 import { askField } from "./ask-field.js";
 
@@ -13,7 +14,7 @@ export async function runScenarioConversation(
   scenarioId: string,
   deps: AppDeps,
 ): Promise<void> {
-  const { botConfig, env, rateLimiter } = deps;
+  const { botConfig, env, rateLimiter, submissionsRepo } = deps;
 
   const scenario = getScenario(botConfig, scenarioId);
   const answers: Record<string, string> = {};
@@ -82,10 +83,27 @@ export async function runScenarioConversation(
     return;
   }
 
+  const submissionId = buildSubmissionId(scenario.id, userId);
+
   await conversation.external(async (c) => {
+    submissionsRepo.create({
+      id: submissionId,
+      userId,
+      username: submitCtx.from!.username,
+      firstName: submitCtx.from!.first_name,
+      lastName: submitCtx.from!.last_name,
+      scenarioId: scenario.id,
+      scenarioTitle: scenario.title,
+      adminTitle: scenario.adminTitle,
+      answers,
+      displayAnswers,
+    });
+
     await notifyAdmin({
       api: c.api,
       env,
+      submissionsRepo,
+      submissionId,
       scenario,
       answers,
       displayAnswers,

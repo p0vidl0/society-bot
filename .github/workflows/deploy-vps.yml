@@ -93,6 +93,7 @@ jobs:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           ADMIN_CHAT_ID: ${{ vars.ADMIN_CHAT_ID }}
           ADMIN_USER_IDS: ${{ vars.ADMIN_USER_IDS }}
+          TELEGRAM_API_ROOT: ${{ secrets.TELEGRAM_API_ROOT }}
           SUBMISSIONS_PER_HOUR: ${{ vars.SUBMISSIONS_PER_HOUR }}
           TZ: ${{ vars.TZ }}
         run: |
@@ -103,6 +104,7 @@ jobs:
             echo "BOT_TOKEN=${BOT_TOKEN}"
             echo "ADMIN_CHAT_ID=${ADMIN_CHAT_ID}"
             [ -n "${ADMIN_USER_IDS:-}" ] && echo "ADMIN_USER_IDS=${ADMIN_USER_IDS}"
+            [ -n "${TELEGRAM_API_ROOT:-}" ] && echo "TELEGRAM_API_ROOT=${TELEGRAM_API_ROOT}"
             echo "SUBMISSIONS_PER_HOUR=${SUBMISSIONS_PER_HOUR:-5}"
             echo "TZ=${TZ:-Asia/Omsk}"
           } > compose.env
