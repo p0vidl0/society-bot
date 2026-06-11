@@ -10,8 +10,13 @@ export const CB = {
   adminReject: (id: string) => `adm:reject:${id}`,
   myView: (id: string) => `my:view:${id}`,
   myList: "my:list",
+  adminView: (id: string) => `adm:view:${id}`,
+  adminList: "adm:list",
+  adminListAll: "adm:list:all",
+  adminListPending: "adm:list:pending",
 } as const;
 
 export const MY_SUBMISSIONS_LABEL = "📋 Мои заявки";
+export const ADMIN_SUBMISSIONS_LABEL = "📋 Заявки";
 
 export const DEFAULT_MAX_LENGTH = 2000;

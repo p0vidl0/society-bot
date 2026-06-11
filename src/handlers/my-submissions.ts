@@ -6,23 +6,36 @@ import {
   formatSubmissionDetail,
   formatSubmissionsList,
 } from "../lib/format-my-submissions.js";
-import { replyMenuKeyboard } from "../lib/keyboards.js";
+import { replyUserMenuKeyboard } from "../lib/keyboards.js";
+import { rejectIfAdmin } from "../lib/user-guard.js";
 
 export function registerMySubmissionsHandlers(bot: Bot<MyContext>): void {
   bot.command("my", async (ctx) => {
+    if (await rejectIfAdmin(ctx)) {
+      return;
+    }
     await sendSubmissionsList(ctx);
   });
 
   bot.hears(MY_SUBMISSIONS_LABEL, async (ctx) => {
+    if (await rejectIfAdmin(ctx)) {
+      return;
+    }
     await sendSubmissionsList(ctx);
   });
 
   bot.callbackQuery(CB.myList, async (ctx) => {
+    if (await rejectIfAdmin(ctx)) {
+      return;
+    }
     await ctx.answerCallbackQuery();
     await sendSubmissionsList(ctx, { edit: true });
   });
 
   bot.callbackQuery(/^my:view:(.+)$/, async (ctx) => {
+    if (await rejectIfAdmin(ctx)) {
+      return;
+    }
     const submissionId = ctx.match[1];
     if (!submissionId) {
       return;
@@ -87,7 +100,7 @@ async function sendSubmissionsList(
       .row();
   }
 
-  const replyMarkup = submissions.length > 0 ? keyboard : replyMenuKeyboard(ctx.botConfig);
+  const replyMarkup = submissions.length > 0 ? keyboard : replyUserMenuKeyboard(ctx.botConfig);
 
   if (options?.edit && ctx.callbackQuery?.message) {
     const editOpts =

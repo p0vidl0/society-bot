@@ -6,6 +6,7 @@ import { CB } from "../lib/constants.js";
 import { formatPreview, previewKeyboard, replyMenuKeyboard } from "../lib/keyboards.js";
 import { buildSubmissionId } from "../lib/format-submission.js";
 import { notifyAdmin } from "../lib/notify-admin.js";
+import { rejectIfAdmin } from "../lib/user-guard.js";
 import { askField } from "./ask-field.js";
 
 export async function runScenarioConversation(
@@ -15,6 +16,10 @@ export async function runScenarioConversation(
   deps: AppDeps,
 ): Promise<void> {
   const { botConfig, env, rateLimiter, submissionsRepo } = deps;
+
+  if (await rejectIfAdmin(ctx)) {
+    return;
+  }
 
   const scenario = getScenario(botConfig, scenarioId);
   const answers: Record<string, string> = {};

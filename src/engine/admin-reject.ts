@@ -2,7 +2,8 @@ import type { Conversation } from "@grammyjs/conversations";
 import type { MyContext } from "../bot.js";
 import { DEFAULT_MAX_LENGTH } from "../lib/constants.js";
 import { isAdmin } from "../lib/is-admin.js";
-import { processSubmissionDone, processSubmissionReject } from "../handlers/admin-submission.js";
+import { processSubmissionReject } from "../handlers/admin-submission.js";
+import { editAdminSubmissionDetailMessage } from "../handlers/admin-submissions-list.js";
 
 const REJECT_COMMENT_MAX = Math.min(1000, DEFAULT_MAX_LENGTH);
 
@@ -27,6 +28,10 @@ export async function runAdminRejectConversation(
     return;
   }
 
+  const detailMessage = ctx.callbackQuery?.message;
+  const detailChatId = detailMessage?.chat.id;
+  const detailMessageId = detailMessage?.message_id;
+
   await ctx.reply(
     "Введите комментарий для пользователя (причину отклонения).\n\nДля отмены — /cancel",
   );
@@ -49,9 +54,14 @@ export async function runAdminRejectConversation(
       continue;
     }
 
-    await conversation.external(async (c) => {
-      await processSubmissionReject(c, submissionId, text);
-    });
+    const updated = await conversation.external(async (c) =>
+      processSubmissionReject(c, submissionId, text),
+    );
+    if (detailChatId !== undefined && detailMessageId !== undefined) {
+      await conversation.external(async (c) => {
+        await editAdminSubmissionDetailMessage(c, updated, detailChatId, detailMessageId);
+      });
+    }
     await update.reply("Заявка отклонена, пользователь уведомлён.");
     return;
   }

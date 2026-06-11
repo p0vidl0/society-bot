@@ -6,6 +6,7 @@ import { adminSubmissionDoneKeyboard } from "../lib/admin-keyboard.js";
 import { formatSubmissionMessage } from "../lib/format-submission.js";
 import { isAdmin } from "../lib/is-admin.js";
 import { formatStatusChangeFooter, notifyUserStatusChange } from "../lib/notify-user.js";
+import { refreshAdminSubmissionDetail } from "./admin-submissions-list.js";
 
 export function registerAdminSubmissionHandlers(bot: Bot<MyContext>): void {
   bot.callbackQuery(/^adm:done:(.+)$/, async (ctx) => {
@@ -21,7 +22,8 @@ export function registerAdminSubmissionHandlers(bot: Bot<MyContext>): void {
     }
 
     try {
-      await processSubmissionDone(ctx, submissionId);
+      const submission = await processSubmissionDone(ctx, submissionId);
+      await refreshAdminSubmissionDetail(ctx, submission);
       await ctx.answerCallbackQuery({ text: "Заявка выполнена" });
     } catch (err) {
       const message = err instanceof Error ? err.message : "Ошибка";
@@ -65,7 +67,7 @@ export function registerAdminSubmissionHandlers(bot: Bot<MyContext>): void {
 export async function processSubmissionDone(
   ctx: MyContext,
   submissionId: string,
-): Promise<void> {
+): Promise<Submission> {
   const submission = ctx.submissionsRepo.updateStatus(submissionId, "done");
 
   await notifyUserStatusChange({
@@ -75,13 +77,14 @@ export async function processSubmissionDone(
   });
 
   await updateAdminMessage(ctx, submission);
+  return submission;
 }
 
 export async function processSubmissionReject(
   ctx: MyContext,
   submissionId: string,
   comment: string,
-): Promise<void> {
+): Promise<Submission> {
   const submission = ctx.submissionsRepo.updateStatus(submissionId, "rejected", comment);
 
   await notifyUserStatusChange({
@@ -91,6 +94,7 @@ export async function processSubmissionReject(
   });
 
   await updateAdminMessage(ctx, submission);
+  return submission;
 }
 
 async function updateAdminMessage(ctx: MyContext, submission: Submission): Promise<void> {

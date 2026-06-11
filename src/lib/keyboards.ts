@@ -1,9 +1,9 @@
 import { InlineKeyboard, Keyboard } from "grammy";
 import type { BotConfig, FieldConfig, ScenarioConfig } from "../schema/bot-config.js";
-import { CB, MY_SUBMISSIONS_LABEL } from "./constants.js";
+import { ADMIN_SUBMISSIONS_LABEL, CB, MY_SUBMISSIONS_LABEL } from "./constants.js";
 
-/** Постоянное меню внизу чата (кнопки сценариев). */
-export function replyMenuKeyboard(config: BotConfig): Keyboard {
+/** Постоянное меню пользователя (кнопки сценариев). */
+export function replyUserMenuKeyboard(config: BotConfig): Keyboard {
   const kb = new Keyboard();
   const { scenarios } = config;
   for (let i = 0; i < scenarios.length; i++) {
@@ -16,6 +16,16 @@ export function replyMenuKeyboard(config: BotConfig): Keyboard {
   }
   kb.text(MY_SUBMISSIONS_LABEL).row();
   return kb.resized().persistent();
+}
+
+/** Постоянное меню администратора. */
+export function replyAdminMenuKeyboard(): Keyboard {
+  return new Keyboard().text(ADMIN_SUBMISSIONS_LABEL).row().resized().persistent();
+}
+
+/** @deprecated Используйте replyUserMenuKeyboard */
+export function replyMenuKeyboard(config: BotConfig): Keyboard {
+  return replyUserMenuKeyboard(config);
 }
 
 export function mainMenuKeyboard(config: BotConfig): InlineKeyboard {

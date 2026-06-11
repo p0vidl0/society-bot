@@ -108,6 +108,30 @@ export class SubmissionsRepo {
     return rows.map(rowToSubmission);
   }
 
+  listAll(params?: { status?: SubmissionStatus; limit?: number }): Submission[] {
+    const limit = params?.limit ?? 20;
+    const status = params?.status;
+
+    const rows = status
+      ? (this.db
+          .prepare(
+            `SELECT * FROM submissions
+             WHERE status = ?
+             ORDER BY created_at DESC
+             LIMIT ?`,
+          )
+          .all(status, limit) as SubmissionRow[])
+      : (this.db
+          .prepare(
+            `SELECT * FROM submissions
+             ORDER BY created_at DESC
+             LIMIT ?`,
+          )
+          .all(limit) as SubmissionRow[]);
+
+    return rows.map(rowToSubmission);
+  }
+
   setAdminMessage(id: string, chatId: number, messageId: number): void {
     const now = new Date().toISOString();
     this.db

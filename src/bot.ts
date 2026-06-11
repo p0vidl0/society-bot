@@ -11,11 +11,16 @@ import type { Env } from "./env.js";
 import { runAdminRejectConversation } from "./engine/admin-reject.js";
 import { runScenarioConversation } from "./engine/run-scenario.js";
 import { registerAdminSubmissionHandlers } from "./handlers/admin-submission.js";
+import {
+  registerAdminSubmissionsListHandlers,
+  sendAdminWelcome,
+} from "./handlers/admin-submissions-list.js";
 import { registerMySubmissionsHandlers } from "./handlers/my-submissions.js";
 import type { AppDeps } from "./lib/app-deps.js";
+import { isAdmin } from "./lib/is-admin.js";
 import { RateLimiter } from "./lib/rate-limit.js";
 import { CB } from "./lib/constants.js";
-import { replyMenuKeyboard, welcomeKeyboard } from "./lib/keyboards.js";
+import { replyAdminMenuKeyboard, replyUserMenuKeyboard, welcomeKeyboard } from "./lib/keyboards.js";
 import { logIncomingUpdate } from "./lib/log-update.js";
 import {
   enterScenarioFromMenu,
@@ -90,8 +95,15 @@ export function createBot(
 
   bot.command("cancel", async (ctx) => {
     await ctx.conversation.exitAll();
+    const userId = ctx.from?.id;
+    if (userId && isAdmin(userId, env)) {
+      await ctx.reply("Действие отменено.", {
+        reply_markup: replyAdminMenuKeyboard(),
+      });
+      return;
+    }
     await ctx.reply(botConfig.bot.cancelMessage, {
-      reply_markup: replyMenuKeyboard(botConfig),
+      reply_markup: replyUserMenuKeyboard(botConfig),
     });
   });
 
@@ -100,6 +112,7 @@ export function createBot(
   );
   registerMySubmissionsHandlers(bot);
   registerAdminSubmissionHandlers(bot);
+  registerAdminSubmissionsListHandlers(bot);
 
   bot.callbackQuery(CB.menu, async (ctx) => {
     await ctx.answerCallbackQuery();
@@ -112,12 +125,22 @@ export function createBot(
     if (!scenarioId) {
       return;
     }
+    const userId = ctx.from?.id;
+    if (userId && isAdmin(userId, env)) {
+      await ctx.answerCallbackQuery({ text: "Недоступно администраторам", show_alert: true });
+      return;
+    }
     await ctx.answerCallbackQuery();
     await enterScenarioFromMenu(ctx, botConfig, scenarioId);
   });
 
   bot.on("message", async (ctx) => {
     if (ctx.message.text?.startsWith("/")) {
+      return;
+    }
+    const userId = ctx.from?.id;
+    if (userId && isAdmin(userId, env)) {
+      await ctx.reply("Используйте /submissions для списка заявок.");
       return;
     }
     await ctx.reply("Выберите тип заявки: /start");
@@ -132,9 +155,15 @@ export function createBot(
 
 
 async function sendWelcome(ctx: MyContext): Promise<void> {
+  const userId = ctx.from?.id;
+  if (userId && isAdmin(userId, ctx.env)) {
+    await sendAdminWelcome(ctx);
+    return;
+  }
+
   const { botConfig } = ctx;
   await ctx.reply(botConfig.bot.welcome, {
-    reply_markup: replyMenuKeyboard(botConfig),
+    reply_markup: replyUserMenuKeyboard(botConfig),
   });
   if (botConfig.bot.welcomeLink) {
     await ctx.reply("Календарь:", {

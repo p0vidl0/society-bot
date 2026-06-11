@@ -19,7 +19,7 @@ async function main(): Promise<void> {
   console.log(`База данных: ${env.DATABASE_PATH}`);
 
   const bot = createBot(env, botConfig, submissionsRepo);
-  await setupBotMenu(bot);
+  await setupBotMenu(bot, env);
 
   const runner = run(bot);
 
